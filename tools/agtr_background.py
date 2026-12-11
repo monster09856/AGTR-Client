@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""AGTR ana menu arka plani uretir.
+"""AGTR ana menu arka plani uretir (sade, profesyonel stil).
 
 HL menusu resource/BackgroundLayout.txt'e gore 256x256'lik 12 TGA parcasini
 800x600 sanal ekrana dizer (gorunen alan sol ustteki 800x600). Bu betik
 kendi cizimimizi uretir ve gamedir/resource/background/800_*_loading.tga
-olarak yazar.
+olarak yazar. Tum sekiller 2x cozunurlukte cizilip kucultulur (keskin kenar).
 
 Kullanim: python3 tools/agtr_background.py [cikti_klasoru] [--preview out.png]
 """
@@ -14,14 +14,13 @@ import random
 import struct
 import sys
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageChops
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
+S = 2  # supersampling
 W, H = 1024, 768  # 4x3 parca
 VW, VH = 800, 600  # gorunen alan
 
-ORANGE = (255, 120, 0)
-ORANGE_HI = (255, 170, 60)
-
+ORANGE = (255, 122, 16)
 FONT_DIRS = ["/usr/share/fonts/truetype/liberation", "/usr/share/fonts/truetype/dejavu"]
 
 
@@ -34,156 +33,192 @@ def font(name, size):
 
 
 def lerp(a, b, t):
-    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+    t = max(0.0, min(1.0, t))
+    return tuple(int(round(a[i] + (b[i] - a[i]) * t)) for i in range(len(a)))
+
+
+def vgrad(size, stops):
+    """Dikey renk gecisi; stops = [(t, (r,g,b)), ...]"""
+    w, h = size
+    col = Image.new("RGB", (1, h))
+    p = col.load()
+    for y in range(h):
+        t = y / max(1, h - 1)
+        for i in range(len(stops) - 1):
+            t0, c0 = stops[i]
+            t1, c1 = stops[i + 1]
+            if t0 <= t <= t1:
+                p[0, y] = lerp(c0, c1, (t - t0) / max(1e-6, t1 - t0))
+                break
+    return col.resize((w, h))
+
+
+def text_tracked(draw, xy, text, fnt, fill, tracking):
+    x, y = xy
+    for ch in text:
+        draw.text((x, y), ch, font=fnt, fill=fill)
+        x += draw.textlength(ch, font=fnt) + tracking
+    return x
+
+
+def tracked_width(draw, text, fnt, tracking):
+    return sum(draw.textlength(c, font=fnt) for c in text) + tracking * (len(text) - 1)
+
+
+def skew(img, k):
+    """Yatay egim (italik); k>0 ust kisim saga kayar."""
+    w, h = img.size
+    return img.transform((w, h), Image.AFFINE, (1, k, -k * h, 0, 1, 0), resample=Image.BICUBIC)
+
+
+def emblem_mask(size, cx, cy, r, stroke):
+    """AGTR amblemi: keskin altigen kalkan + ici ok-A (chevron)."""
+    m = Image.new("L", size, 0)
+    d = ImageDraw.Draw(m)
+    hexp = [(cx + r * math.cos(math.radians(60 * k - 90)), cy + r * math.sin(math.radians(60 * k - 90))) for k in range(6)]
+    d.polygon(hexp, fill=255)
+    ri = r - stroke
+    hexi = [(cx + ri * math.cos(math.radians(60 * k - 90)), cy + ri * math.sin(math.radians(60 * k - 90))) for k in range(6)]
+    d.polygon(hexi, fill=0)
+    # ic chevron (A formu)
+    a = r * 0.62
+    t = stroke * 1.15
+    outer = [(cx, cy - a), (cx + a * 0.80, cy + a * 0.70), (cx + a * 0.80 - t * 1.25, cy + a * 0.70), (cx, cy - a + t * 1.6),
+             (cx - a * 0.80 + t * 1.25, cy + a * 0.70), (cx - a * 0.80, cy + a * 0.70)]
+    d.polygon(outer, fill=255)
+    # A'nin yatay cizgisi
+    by = cy + a * 0.22
+    d.polygon([(cx - a * 0.36, by), (cx + a * 0.36, by), (cx + a * 0.30, by + t * 0.8), (cx - a * 0.30, by + t * 0.8)], fill=255)
+    return m
 
 
 def make():
+    w, h = W * S, H * S
     rnd = random.Random(1907)
-    img = Image.new("RGB", (W, H), (12, 12, 15))
-    px = img.load()
 
-    # Koyu dikey gecis + sagda turuncu sicak isik
-    glow_c = (620, 250)
-    for y in range(H):
-        base = lerp((22, 22, 27), (8, 8, 10), min(1.0, y / VH))
-        for x in range(W):
-            dx, dy = (x - glow_c[0]) / 380.0, (y - glow_c[1]) / 300.0
-            g = max(0.0, 1.0 - math.sqrt(dx * dx + dy * dy))
-            g = g * g * 0.55
-            px[x, y] = (
-                min(255, int(base[0] + 120 * g)),
-                min(255, int(base[1] + 48 * g)),
-                min(255, int(base[2] + 6 * g)),
-            )
+    # --- Zemin: koyu antrasit, sag ustten yumusak sicak isik, vinyet
+    base = vgrad((w, h), [(0, (20, 21, 26)), (0.55, (12, 13, 16)), (1, (7, 7, 9))]).convert("RGBA")
+    light = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(light).ellipse([int(380 * S), int(-260 * S), int(1120 * S), int(520 * S)], fill=255)
+    light = light.filter(ImageFilter.GaussianBlur(170 * S))
+    warm = Image.new("RGBA", (w, h), (120, 54, 10, 0))
+    warm.putalpha(light.point(lambda v: int(v * 0.42)))
+    img = Image.alpha_composite(base, warm)
 
-    # Altigen izgara (ince, soluk)
-    grid = Image.new("L", (W, H), 0)
-    gd = ImageDraw.Draw(grid)
-    r = 26
-    hx = r * math.sqrt(3)
-    row = 0
-    y = -r
-    while y < H + r:
-        off = (hx / 2) if row % 2 else 0
-        x = -hx + off
-        while x < W + hx:
-            pts = [(x + r * math.cos(math.radians(60 * k + 30)), y + r * math.sin(math.radians(60 * k + 30))) for k in range(6)]
-            gd.polygon(pts, outline=38)
-            x += hx
-        y += r * 1.5
-        row += 1
-    # izgara sagda daha belirgin, solda (menu yazilari) neredeyse yok
-    mask = Image.new("L", (W, H), 0)
-    md = ImageDraw.Draw(mask)
-    for x in range(W):
-        t = max(0.0, min(1.0, (x - 260) / 420.0))
-        md.line([(x, 0), (x, H)], fill=int(255 * t))
-    grid = ImageChops.multiply(grid, mask)
-    orange_layer = Image.new("RGB", (W, H), ORANGE)
-    img = Image.composite(orange_layer, img, grid.point(lambda v: min(255, v * 2)))
+    # --- Buyuk capraz seritler (cok soluk), sag tarafta
+    bands = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(bands)
+    for x0, wd, col in ((470, 120, (255, 255, 255, 7)), (610, 46, (255, 122, 16, 16)), (680, 220, (255, 255, 255, 5))):
+        x0 *= S
+        wd *= S
+        bd.polygon([(x0, 0), (x0 + wd, 0), (x0 + wd - 420 * S, VH * S), (x0 - 420 * S, VH * S)], fill=col)
+    img = Image.alpha_composite(img, bands)
 
-    # Sag tarafta buyuk nisangah amblemi
-    emb = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ed = ImageDraw.Draw(emb)
-    cx, cy = 600, 300
-    for rad, wdt, a in ((190, 3, 90), (150, 2, 70), (110, 6, 150)):
-        ed.ellipse([cx - rad, cy - rad, cx + rad, cy + rad], outline=ORANGE + (a,), width=wdt)
-    # kesik halka parcalari
-    for k in range(4):
-        st = 45 + k * 90 - 22
-        ed.arc([cx - 230, cy - 230, cx + 230, cy + 230], st, st + 44, fill=ORANGE_HI + (170,), width=5)
-    for ang in (0, 90, 180, 270):
-        a = math.radians(ang)
-        x1, y1 = cx + math.cos(a) * 60, cy + math.sin(a) * 60
-        x2, y2 = cx + math.cos(a) * 250, cy + math.sin(a) * 250
-        ed.line([(x1, y1), (x2, y2)], fill=ORANGE + (120,), width=3)
-    ed.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill=ORANGE_HI + (230,))
-    # olcek cizgileri
-    for k in range(72):
-        a = math.radians(k * 5)
-        l = 16 if k % 6 == 0 else 7
-        ed.line([(cx + math.cos(a) * 190, cy + math.sin(a) * 190), (cx + math.cos(a) * (190 + l), cy + math.sin(a) * (190 + l))],
-                fill=ORANGE + (110,), width=2)
-    blur = emb.filter(ImageFilter.GaussianBlur(9))
-    img = Image.alpha_composite(img.convert("RGBA"), blur)
-    img = Image.alpha_composite(img, emb)
+    # --- Dev amblem filigrani: sagda, kismen kadraj disinda
+    em = emblem_mask((w, h), int(640 * S), int(330 * S), int(300 * S), int(30 * S))
+    emc = Image.new("RGBA", (w, h), (255, 255, 255, 0))
+    emc.putalpha(em.point(lambda v: int(v * 0.045)))
+    edge = ImageChops.subtract(em, em.filter(ImageFilter.MinFilter(5)))
+    emo = Image.new("RGBA", (w, h), ORANGE + (0,))
+    emo.putalpha(edge.point(lambda v: int(v * 0.22)))
+    img = Image.alpha_composite(img, emc)
+    img = Image.alpha_composite(img, emo)
 
-    # Kivilcimlar
-    sp = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sp)
-    for _ in range(140):
-        x = rnd.uniform(330, VW)
-        y = rnd.uniform(0, VH)
-        s = rnd.choice((1, 1, 1, 2, 2, 3))
-        a = rnd.randint(60, 220)
-        sd.ellipse([x - s, y - s, x + s, y + s], fill=(255, rnd.randint(130, 210), 40, a))
-    img = Image.alpha_composite(img, sp.filter(ImageFilter.GaussianBlur(0.6)))
+    # --- Ince teknik cizgiler (sag ust ve sag alt)
+    ln = ImageDraw.Draw(img)
+    c = (255, 255, 255, 40)
+    ln.line([(560 * S, 44 * S), (770 * S, 44 * S)], fill=c, width=S)
+    ln.line([(770 * S, 44 * S), (770 * S, 70 * S)], fill=c, width=S)
+    ln.rectangle([(556 * S, 41 * S), (562 * S, 47 * S)], fill=ORANGE + (200,))
 
-    # LOGO: "AGTR" sol ustte (HL logosunun yeri)
-    logo = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(logo)
-    f_big = font("LiberationSans-BoldItalic.ttf", 118)
-    f_sub = font("LiberationSansNarrow-Bold.ttf", 30)
-    f_small = font("LiberationSans-Bold.ttf", 16)
-    lx, ly = 52, 46
+    # --- LOGO
+    logo_layer = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    lx, ly = 64 * S, 70 * S
+
+    # kucuk amblem
+    er = 44 * S
+    ecx, ecy = lx + er, ly + 52 * S
+    em_small = emblem_mask((w, h), ecx, ecy, er, int(6.5 * S))
+    org = vgrad((w, h), [(0, (255, 170, 70)), (0.12, (255, 128, 20)), (0.20, (220, 84, 0)), (1, (200, 70, 0))]).convert("RGBA")
+    # vgrad tum yukseklik icin; amblem bolgesine gore yeniden hesapla
+    org = Image.new("RGBA", (w, h))
+    og = vgrad((w, 2 * er), [(0, (255, 178, 80)), (0.5, (255, 122, 16)), (1, (205, 72, 0))]).convert("RGBA")
+    org.paste(og, (0, ecy - er))
+    logo_layer = Image.alpha_composite(logo_layer, Image.composite(org, Image.new("RGBA", (w, h), (0, 0, 0, 0)), em_small))
+
+    # kelime: "AG" krom beyaz + "TR" turuncu, egik, ortadan ince kesik
+    f = font("LiberationSans-Bold.ttf", 112 * S)
+    tx = ecx + er - 78 * S
+    ty = ly - 8 * S
+    tm_ag = Image.new("L", (w, h), 0)
+    tm_tr = Image.new("L", (w, h), 0)
+    dag = ImageDraw.Draw(tm_ag)
+    dtr = ImageDraw.Draw(tm_tr)
+    trk = -4 * S
+    x = text_tracked(dag, (tx, ty), "AG", f, 255, trk)
+    text_tracked(dtr, (x + trk + 2 * S, ty), "TR", f, 255, trk)
+    k = 0.16
+    tm_ag = skew(tm_ag, k)
+    tm_tr = skew(tm_tr, k)
+    # yatay kesik cizgi (esports tarzi)
+    bb = ImageChops.lighter(tm_ag, tm_tr).getbbox()
+    cut = Image.new("L", (w, h), 255)
+    cy0 = bb[1] + int((bb[3] - bb[1]) * 0.60)
+    ImageDraw.Draw(cut).polygon([(0, cy0), (w, cy0 - int(w * 0.035)), (w, cy0 - int(w * 0.035) + 4 * S), (0, cy0 + 4 * S)], fill=0)
+    tm_ag = ImageChops.multiply(tm_ag, cut)
+    tm_tr = ImageChops.multiply(tm_tr, cut)
+
+    th = bb[3] - bb[1]
+    chrome = Image.new("RGBA", (w, h))
+    chrome.paste(vgrad((w, th), [(0, (255, 255, 255)), (0.48, (214, 217, 224)), (0.50, (150, 154, 164)), (1, (236, 238, 242))]).convert("RGBA"), (0, bb[1]))
+    orng = Image.new("RGBA", (w, h))
+    orng.paste(vgrad((w, th), [(0, (255, 190, 100)), (0.48, (255, 132, 24)), (0.50, (214, 82, 0)), (1, (255, 128, 20))]).convert("RGBA"), (0, bb[1]))
+
+    both = ImageChops.lighter(tm_ag, tm_tr)
     # golge
-    ld.text((lx + 5, ly + 6), "AGTR", font=f_big, fill=(0, 0, 0, 200))
-    # dikey gradyanli yazi
-    txt_mask = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(txt_mask).text((lx, ly), "AGTR", font=f_big, fill=255)
-    grad = Image.new("RGBA", (W, H))
-    gpx = grad.load()
-    bbox = txt_mask.getbbox()
-    for yy in range(bbox[1], bbox[3] + 1):
-        t = (yy - bbox[1]) / max(1, bbox[3] - bbox[1])
-        c = lerp((255, 205, 110), (235, 90, 0), t)
-        for xx in range(bbox[0], bbox[2] + 1):
-            gpx[xx, yy] = c + (255,)
-    logo = Image.alpha_composite(logo, Image.composite(grad, Image.new("RGBA", (W, H), (0, 0, 0, 0)), txt_mask))
-    # yazinin etrafinda isilti
-    glow = Image.new("RGBA", (W, H), ORANGE + (0,))
-    glow.putalpha(txt_mask.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.55)))
-    img = Image.alpha_composite(img, glow)
-    img = Image.alpha_composite(img, logo)
+    sh = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    sh.putalpha(both.filter(ImageFilter.GaussianBlur(10 * S)).point(lambda v: int(v * 0.85)))
+    sh = ImageChops.offset(sh, 0, 6 * S)
+    img = Image.alpha_composite(img, sh)
+    img = Image.alpha_composite(img, logo_layer)
+    empty = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    img = Image.alpha_composite(img, Image.composite(chrome, empty, tm_ag))
+    img = Image.alpha_composite(img, Image.composite(orng, empty, tm_tr))
 
+    # alt bilgi satiri
     d = ImageDraw.Draw(img)
-    # alt cizgi ve alt baslik
-    ux = lx + 4
-    uy = bbox[3] + 14
-    d.rectangle([ux, uy, ux + 300, uy + 4], fill=ORANGE)
-    d.rectangle([ux + 306, uy, ux + 330, uy + 4], fill=ORANGE_HI)
-    d.text((ux, uy + 12), "HALF-LIFE  CLIENT", font=f_sub, fill=(235, 235, 240))
-    d.text((ux, uy + 50), "agtrmerkezi.com", font=f_small, fill=(255, 150, 50))
+    sub_y = bb[3] + 20 * S
+    d.rectangle([(lx, sub_y), (lx + 40 * S, sub_y + 3 * S)], fill=ORANGE + (255,))
+    fs = font("LiberationSans-Bold.ttf", 14 * S)
+    text_tracked(d, (lx + 54 * S, sub_y - 8 * S), "HALF-LIFE · COMPETITIVE CLIENT", fs, (225, 227, 232, 255), 4 * S)
 
-    # sol kenarda menu icin hafif karartma (okunurluk)
-    dark = Image.new("L", (W, H), 0)
-    dd = ImageDraw.Draw(dark)
-    dpx = dark.load()
-    for y in range(200, VH):
-        ty = min(1.0, (y - 200) / 160.0)
-        for x in range(0, 320):
-            dpx[x, y] = int(110 * ty * (1 - x / 320))
-    img = Image.composite(Image.new("RGBA", (W, H), (0, 0, 0, 255)), img, dark)
+    # sag alt kose: site
+    fw = font("LiberationSans-Bold.ttf", 12 * S)
+    site = "AGTRMERKEZI.COM"
+    sw = tracked_width(d, site, fw, 5 * S)
+    text_tracked(d, (VW * S - 36 * S - sw, VH * S - 46 * S), site, fw, (255, 255, 255, 110), 5 * S)
+    d.rectangle([(VW * S - 36 * S - sw, VH * S - 26 * S), (VW * S - 36 * S - sw + 24 * S, VH * S - 24 * S)], fill=ORANGE + (220,))
 
-    # alt serit
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, VH - 4, VW, VH], fill=ORANGE)
+    # --- vinyet + film grenli doku
+    vig = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(vig).ellipse([int(-160 * S), int(-160 * S), int((VW + 160) * S), int((VH + 160) * S)], fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(120 * S))
+    black = Image.new("RGBA", (w, h), (0, 0, 0, 255))
+    img = Image.composite(img, black, vig.point(lambda v: int(90 + v * 165 / 255)))
 
-    return img.convert("RGB")
+    img = img.resize((W, H), Image.LANCZOS).convert("RGB")
+
+    noise = Image.effect_noise((W, H), 9).convert("RGB")
+    img = Image.blend(img, ImageChops.add(img, noise, scale=1.0, offset=-128), 0.5)
+    return img
 
 
 def write_tga(im, path):
     w, h = im.size
     hdr = struct.pack("<BBBHHBHHHHBB", 0, 0, 2, 0, 0, 0, 0, 0, w, h, 24, 0)
-    data = bytearray()
-    raw = im.tobytes()
-    for y in range(h - 1, -1, -1):  # alttan uste
-        rowb = raw[y * w * 3:(y + 1) * w * 3]
-        for x in range(w):
-            r, g, b = rowb[x * 3:x * 3 + 3]
-            data += bytes((b, g, r))
+    raw = im.transpose(Image.FLIP_TOP_BOTTOM).tobytes("raw", "BGR")  # alttan uste, BGR
     with open(path, "wb") as f:
-        f.write(hdr + data)
+        f.write(hdr + raw)
 
 
 def main():
