@@ -220,7 +220,7 @@ void AGTR_FX_ClearScreenFade()
 		return;
 
 	screenfade_t sf;
-	gEngfuncs.pfnGetScreenFade(&sf);
+	gEngfuncs.pfnGetScreenFade(reinterpret_cast<screenfade_s **>(&sf)); // SDK imzasi hatali, motor struct pointer bekler
 	if (sf.fadealpha == 0 && sf.fadeEnd == 0 && sf.fadeReset == 0)
 		return;
 
@@ -228,5 +228,5 @@ void AGTR_FX_ClearScreenFade()
 	sf.fadeEnd = 0;
 	sf.fadeReset = 0;
 	sf.fadeFlags = 0;
-	gEngfuncs.pfnSetScreenFade(&sf);
+	gEngfuncs.pfnSetScreenFade(reinterpret_cast<screenfade_s **>(&sf));
 }
