@@ -199,6 +199,11 @@ set( SOURCE_FILES
 	engine_patches.h
 	entity.cpp
 	ev_common.cpp
+	agtr/agtr_ac.cpp
+	agtr/agtr_ac.h
+	agtr/agtr_ac_scan.cpp
+	agtr/agtr_ac_scan.h
+	agtr/agtr_sha256.h
 	agtr/agtr_chat.cpp
 	agtr/agtr_chat.h
 	agtr/agtr_fx.cpp
@@ -344,6 +349,32 @@ target_compile_definitions( client PRIVATE
 )
 
 target_precompile_headers( client PRIVATE pch.h )
+
+# AGTR hile engelleyici: windows.h kullanan tarayici PCH'siz derlenir
+set_source_files_properties( agtr/agtr_ac_scan.cpp PROPERTIES SKIP_PRECOMPILE_HEADERS ON )
+
+# AGTR hile engelleyici gizli anahtari: CI'da AGTR_AC_KEY secret'indan gelir.
+# Yerel derlemelerde "agtr-dev-key" kullanilir (sunucu bunu dogrulanmamis sayar).
+set( AGTR_AC_KEY_VALUE "$ENV{AGTR_AC_KEY}" )
+string( STRIP "${AGTR_AC_KEY_VALUE}" AGTR_AC_KEY_VALUE )
+if( AGTR_AC_KEY_VALUE STREQUAL "" )
+	set( AGTR_AC_KEY_VALUE "agtr-dev-key" )
+	message( STATUS "AGTR: AGTR_AC_KEY yok, gelistirme anahtari kullaniliyor" )
+endif()
+string( LENGTH "${AGTR_AC_KEY_VALUE}" AGTR_AC_KEY_LEN )
+math( EXPR AGTR_AC_KEY_LAST "${AGTR_AC_KEY_LEN} - 1" )
+set( AGTR_AC_KEY_BYTES "" )
+foreach( i RANGE 0 ${AGTR_AC_KEY_LAST} )
+	string( SUBSTRING "${AGTR_AC_KEY_VALUE}" ${i} 1 ch )
+	string( HEX "${ch}" chhex )
+	math( EXPR mask "0x5A + ((${i} * 7) & 0x3F)" )
+	math( EXPR b "(0x${chhex} ^ ${mask}) & 0xFF" OUTPUT_FORMAT HEXADECIMAL )
+	string( APPEND AGTR_AC_KEY_BYTES "${b}, " )
+endforeach()
+file( WRITE "${CMAKE_CURRENT_BINARY_DIR}/agtr_gen/agtr_ac_key.h.tmp"
+	"// Otomatik uretildi, elle degistirme\nstatic const unsigned char AGTR_AC_KEY_BYTES[] = { ${AGTR_AC_KEY_BYTES}};\n" )
+configure_file( "${CMAKE_CURRENT_BINARY_DIR}/agtr_gen/agtr_ac_key.h.tmp" "${CMAKE_CURRENT_BINARY_DIR}/agtr_gen/agtr_ac_key.h" COPYONLY )
+target_include_directories( client PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/agtr_gen" )
 
 if( WIN32 )
 	set( CLIENT_PLAT_LIBS

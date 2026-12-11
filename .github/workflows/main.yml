@@ -35,6 +35,7 @@ jobs:
       VCPKG_ROOT: '${{github.workspace}}/vcpkg'
       VCPKG_DEFAULT_TRIPLET: '${{ matrix.os.vcpkg-triplet }}'
       VCPKG_DEFAULT_HOST_TRIPLET: '${{ matrix.os.vcpkg-triplet }}'
+      AGTR_AC_KEY: ${{ secrets.AGTR_AC_KEY }}
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:

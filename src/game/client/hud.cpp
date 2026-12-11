@@ -19,6 +19,7 @@
 //
 
 #include "agtr/agtr_fx.h"
+#include "agtr/agtr_ac.h"
 #include <cstring>
 #include <cstdio>
 #include <FileSystem.h>
@@ -283,6 +284,7 @@ void CHud::Init(void)
 
 	// AGTR efekt filtreleri + sunucu kontrol mesaji
 	AGTR_FX_Init();
+	AGTR_AC_Init();
 
 	// Check for AG
 	m_bIsAg = !strcmp(gEngfuncs.pfnGetGameDirectory(), "ag");
