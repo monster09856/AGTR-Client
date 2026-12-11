@@ -18,6 +18,7 @@
 // implementation of CHudHealth class
 //
 
+#include "agtr/agtr_fx.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -183,7 +184,8 @@ void CHudHealth::Draw(float flTime)
 	if (hud_custom.GetBool())
 	{
 		DrawDamage(flTime);
-		DrawPain(flTime);
+		if (!AGTR_FX_NoPain())
+			DrawPain(flTime);
 		return;
 	}
 
@@ -254,7 +256,8 @@ void CHudHealth::Draw(float flTime)
 	}
 
 	DrawDamage(flTime);
-	DrawPain(flTime);
+	if (!AGTR_FX_NoPain())
+			DrawPain(flTime);
 }
 
 void CHudHealth::CalcDamageDirection(Vector vecFrom)

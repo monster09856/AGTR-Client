@@ -194,7 +194,7 @@ void HookHudMessage(const char *name)
 
 static void AboutCommand(void)
 {
-	ConPrintf("BugfixedHL-Rebased\n");
+	ConPrintf("AGTR Client (BugfixedHL-Rebased tabanli) - agtrmerkezi.com\n");
 	ConPrintf("Bugfixed and improved Half-Life Client\n");
 	ConPrintf("Version: " APP_VERSION "%s\n", IsDebug() ? " [Debug Build]" : "");
 	ConPrintf("Engine: %s\n", gHUD.GetEngineVersion());
@@ -898,7 +898,7 @@ EHudScale CHud::DetectMaxHudScale()
 
 	if (!pMaxScaleInfo)
 	{
-		GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "BugfixedHL Error", "HUD sprites are missing. Verify game files.");
+		GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "AGTR Client Hata", "HUD dosyalari eksik. Oyun dosyalarini dogrula.");
 		std::abort();
 	}
 

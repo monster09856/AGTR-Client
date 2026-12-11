@@ -113,7 +113,7 @@ void CheckWorkingDirectory()
 //! @returns Whether the build is supported.
 static bool CheckForInvalidBuilds(int buildNumber)
 {
-	constexpr char TITLE[] = "BugfixedHL - Unsupported game";
+	constexpr char TITLE[] = "AGTR Client - Desteklenmeyen oyun";
 
 	if (buildNumber < ENGINE_BUILD_P48)
 	{
@@ -518,7 +518,7 @@ void HUD_FatalError(const char *fmt, ...)
 	vsnprintf(buf, sizeof(buf), fmt, va);
 	va_end(va);
 
-	GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "BugfixedHL Fatal Error", buf);
+	GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "AGTR Client Kritik Hata", buf);
 	std::abort();
 }
 

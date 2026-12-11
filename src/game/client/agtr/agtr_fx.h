@@ -21,6 +21,10 @@ enum EAgtrFxBit
 	AGTR_FX_DECALS = (1 << 5),
 	AGTR_FX_SPARKS = (1 << 6),
 	AGTR_FX_DLIGHTS = (1 << 7),
+	AGTR_FX_SHAKE = (1 << 8),
+	AGTR_FX_SCREENFADE = (1 << 9),
+	AGTR_FX_PAIN = (1 << 10),
+	AGTR_FX_SERVERSOUNDS = (1 << 11),
 };
 
 void AGTR_FX_Init();
@@ -34,6 +38,16 @@ void AGTR_FX_FilterTempEnts(tempent_s *pActive, double clientTime);
 bool AGTR_FX_ShouldHideEntity(cl_entity_s *ent, const char *modelname);
 
 bool AGTR_FX_NoMuzzleFlash();
+bool AGTR_FX_NoShake();
+bool AGTR_FX_NoScreenFade();
+bool AGTR_FX_NoPain();
+bool AGTR_FX_NoExplosionParticles();
+
+// Sunucunun gonderdigi komut, ses komutuysa ve oyuncu engellediyse true
+bool AGTR_FX_IsBlockedServerSoundCmd(const char *cmdName);
+
+// Her karede ekran rengi efektlerini temizler (V_CalcRefdef sonunda)
+void AGTR_FX_ClearScreenFade();
 
 // Sunucunun yasakladigi bitler (0 = hepsi serbest)
 int AGTR_FX_GetServerDenyMask();

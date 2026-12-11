@@ -9,6 +9,7 @@
 // Engine messages handlers
 //
 
+#include "agtr/agtr_fx.h"
 #include <ctime>
 #include <pcre.h>
 #include <tier1/strtools.h>
@@ -380,6 +381,10 @@ bool CSvcMessages::IsCommandGood(const char *str)
 	if (!Q_stricmp(s_ComToken, cl_protect_block_cvar.GetName()))
 		return false;
 
+	// AGTR: oyuncu sunucu seslerini engellediyse spk/play/mp3 komutlarini atla
+	if (AGTR_FX_IsBlockedServerSoundCmd(s_ComToken))
+		return false;
+
 	// Check command name against block lists and whole command line against allow list
 	if ((RegexMatch(s_ComToken, s_BlockList) || RegexMatch(s_ComToken, cl_protect_block.GetString())) && !RegexMatch(str, cl_protect_allow.GetString()))
 		return false;
@@ -589,6 +594,10 @@ void CSvcMessages::SvcTempEntity()
 		if (!r_dynamic_ent_light.GetBool())
 		{
 			*((byte *)GetMsgBuf().GetBuf() + GetMsgBuf().GetReadPos() + 1 + 6 + 2 + 2) |= TE_EXPLFLAG_NODLIGHTS;
+		}
+		if (AGTR_FX_NoExplosionParticles())
+		{
+			*((byte *)GetMsgBuf().GetBuf() + GetMsgBuf().GetReadPos() + 1 + 6 + 2 + 2) |= TE_EXPLFLAG_NOPARTICLES;
 		}
 		break;
 	default:

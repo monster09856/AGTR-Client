@@ -1,5 +1,6 @@
 // view/refresh setup functions
 
+#include "agtr/agtr_fx.h"
 #include "hud.h"
 #include "cl_util.h"
 #include "cvardef.h"
@@ -551,8 +552,11 @@ void V_CalcNormalRefdef(struct ref_params_s *pparams)
 
 	VectorCopy(pparams->cl_viewangles, pparams->viewangles);
 
-	gEngfuncs.V_CalcShake();
-	gEngfuncs.V_ApplyShake(pparams->vieworg, pparams->viewangles, 1.0);
+	if (!AGTR_FX_NoShake())
+	{
+		gEngfuncs.V_CalcShake();
+		gEngfuncs.V_ApplyShake(pparams->vieworg, pparams->viewangles, 1.0);
+	}
 
 	// never let view origin sit exactly on a node line, because a water plane can
 	// dissapear when viewed with the eye exactly on it.
@@ -686,7 +690,8 @@ void V_CalcNormalRefdef(struct ref_params_s *pparams)
 	}
 
 	// Let the viewmodel shake at about 10% of the amplitude
-	gEngfuncs.V_ApplyShake(view->origin, view->angles, 0.9);
+	if (!AGTR_FX_NoShake())
+		gEngfuncs.V_ApplyShake(view->origin, view->angles, 0.9);
 
 	for (i = 0; i < 3; i++)
 	{
@@ -1708,6 +1713,9 @@ void CL_DLLEXPORT V_CalcRefdef(struct ref_params_s *pparams)
 	g_vViewForward = pparams->forward;
 	g_vViewRight = pparams->right;
 	g_vViewUp = pparams->up;
+
+	// AGTR: sunucu ekran rengi efektlerini temizle
+	AGTR_FX_ClearScreenFade();
 
 	/*
 // Example of how to overlay the whole screen with red at 50 % alpha

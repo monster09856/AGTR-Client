@@ -9,6 +9,7 @@
 #include "r_efx.h"
 #include "parsemsg.h"
 #include "convar.h"
+#include "screenfade.h"
 #include "agtr_fx.h"
 
 // ---- Ayarlar (oyuncu menuden degistirir, config'e kaydedilir) ----
@@ -18,6 +19,10 @@ ConVar agtr_nosmoke("agtr_nosmoke", "0", FCVAR_BHL_ARCHIVE, "Patlama ve silah du
 ConVar agtr_noexplosion("agtr_noexplosion", "0", FCVAR_BHL_ARCHIVE, "Patlama ates toplarini kapatir");
 ConVar agtr_nomuzzleflash("agtr_nomuzzleflash", "0", FCVAR_BHL_ARCHIVE, "Namlu atesini kapatir");
 ConVar agtr_nodecals("agtr_nodecals", "0", FCVAR_BHL_ARCHIVE, "Duvardaki kursun deliklerini ve kan izlerini kapatir");
+ConVar agtr_noshake("agtr_noshake", "0", FCVAR_BHL_ARCHIVE, "Ekran sarsintisini kapatir (patlama, deprem vb.)");
+ConVar agtr_noscreenfade("agtr_noscreenfade", "0", FCVAR_BHL_ARCHIVE, "Sunucunun ekrani renklendirme/karartma efektlerini kapatir");
+ConVar agtr_nopain("agtr_nopain", "0", FCVAR_BHL_ARCHIVE, "Hasar yonu gostergelerini (kirmizi oklar) kapatir");
+ConVar agtr_noserversounds("agtr_noserversounds", "0", FCVAR_BHL_ARCHIVE, "Sunucunun calidigi duyuru/muzik seslerini (spk, play, mp3) engeller");
 ConVar agtr_nosparks("agtr_nosparks", "0", FCVAR_BHL_ARCHIVE, "Kivilcim ve sekme efektlerini kapatir");
 
 static int s_iServerDeny = 0; // sunucunun yasakladigi bitler
@@ -173,4 +178,55 @@ bool AGTR_FX_ShouldHideEntity(cl_entity_s *ent, const char *modelname)
 bool AGTR_FX_NoMuzzleFlash()
 {
 	return Enabled(agtr_nomuzzleflash, AGTR_FX_MUZZLEFLASH);
+}
+
+bool AGTR_FX_NoShake()
+{
+	return Enabled(agtr_noshake, AGTR_FX_SHAKE);
+}
+
+bool AGTR_FX_NoScreenFade()
+{
+	return Enabled(agtr_noscreenfade, AGTR_FX_SCREENFADE);
+}
+
+bool AGTR_FX_NoPain()
+{
+	return Enabled(agtr_nopain, AGTR_FX_PAIN);
+}
+
+bool AGTR_FX_NoExplosionParticles()
+{
+	return Enabled(agtr_nosparks, AGTR_FX_SPARKS);
+}
+
+bool AGTR_FX_IsBlockedServerSoundCmd(const char *cmdName)
+{
+	if (!Enabled(agtr_noserversounds, AGTR_FX_SERVERSOUNDS) || !cmdName)
+		return false;
+
+	static const char *s_SoundCmds[] = { "spk", "play", "playvol", "speak", "mp3", "cd" };
+	for (const char *c : s_SoundCmds)
+	{
+		if (!Q_stricmp(cmdName, c))
+			return true;
+	}
+	return false;
+}
+
+void AGTR_FX_ClearScreenFade()
+{
+	if (!AGTR_FX_NoScreenFade())
+		return;
+
+	screenfade_t sf;
+	gEngfuncs.pfnGetScreenFade(&sf);
+	if (sf.fadealpha == 0 && sf.fadeEnd == 0 && sf.fadeReset == 0)
+		return;
+
+	sf.fadealpha = 0;
+	sf.fadeEnd = 0;
+	sf.fadeReset = 0;
+	sf.fadeFlags = 0;
+	gEngfuncs.pfnSetScreenFade(&sf);
 }
