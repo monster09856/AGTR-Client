@@ -49,6 +49,8 @@ set( SOURCE_FILES
 	gameui/options/options_agtr_hud.h
 	gameui/options/options_agtr_page.cpp
 	gameui/options/options_agtr_page.h
+	gameui/options/options_agtr_weapon.cpp
+	gameui/options/options_agtr_weapon.h
 	gameui/options/options_models.cpp
 	gameui/options/options_models.h
 	gameui/options/options_scoreboard.cpp
@@ -200,6 +202,8 @@ set( SOURCE_FILES
 	agtr/agtr_chat.cpp
 	agtr/agtr_chat.h
 	agtr/agtr_fx.cpp
+	agtr/agtr_skins.cpp
+	agtr/agtr_skins.h
 	agtr/agtr_fx.h
 	ev_hldm.cpp
 	ev_hldm.h

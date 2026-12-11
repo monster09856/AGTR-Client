@@ -4,6 +4,7 @@
 #include <KeyValues.h>
 #include "client_vgui.h"
 #include "cvar_check_button.h"
+#include "cvar_combo_box.h"
 #include "options_agtr_page.h"
 #include "hud.h"
 #include "cl_util.h"
@@ -30,6 +31,23 @@ void CAgtrOptionsPage::AddCheck(int column, const char *name, const char *text, 
 		r.check->GetTooltip()->SetText(tooltip);
 	r.column = column;
 	m_Rows.push_back(r);
+}
+
+CCVarComboBox *CAgtrOptionsPage::AddCombo(int column, const char *name, const char *label, const char *cvar, const char *tooltip)
+{
+	Row r;
+	r.comboLabel = new vgui2::Label(this, "", label);
+	r.combo = new CCVarComboBox(this, name, cvar);
+	if (tooltip)
+		r.combo->GetTooltip()->SetText(tooltip);
+	r.column = column;
+	m_Rows.push_back(r);
+	return r.combo;
+}
+
+void CAgtrOptionsPage::OnComboChanged()
+{
+	MarkChanged();
 }
 
 void CAgtrOptionsPage::AddButton(const char *name, const char *text, const char *command, const char *tooltip)
@@ -84,6 +102,13 @@ void CAgtrOptionsPage::PerformLayout()
 				y[r.column] += 4;
 			r.header->SetBounds(x, y[r.column], colWide, rowTall);
 		}
+		else if (r.combo)
+		{
+			int labelWide = colWide * 2 / 5;
+			r.comboLabel->SetBounds(x + 8, y[r.column] + 2, labelWide - 8, rowTall);
+			r.combo->SetBounds(x + labelWide, y[r.column] + 2, colWide - labelWide, rowTall);
+			y[r.column] += 4;
+		}
 		else
 		{
 			r.check->SetBounds(x + 8, y[r.column], colWide - 8, rowTall);
@@ -112,6 +137,8 @@ void CAgtrOptionsPage::OnResetData()
 	{
 		if (r.check)
 			r.check->ResetData();
+		if (r.combo)
+			r.combo->ResetData();
 	}
 }
 
@@ -121,5 +148,7 @@ void CAgtrOptionsPage::OnApplyChanges()
 	{
 		if (r.check)
 			r.check->ApplyChanges();
+		if (r.combo)
+			r.combo->ApplyChanges();
 	}
 }

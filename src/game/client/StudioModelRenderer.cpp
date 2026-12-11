@@ -1,5 +1,6 @@
 // studio_model.cpp
 // routines for setting up to draw 3DStudio models
+#include "agtr/agtr_skins.h"
 #include "hud.h"
 #include "cl_util.h"
 #include "const.h"
@@ -1176,6 +1177,13 @@ int CStudioModelRenderer::StudioDrawModel(int flags)
 	}
 
 	m_pRenderModel = m_pCurrentEntity->model;
+
+	// AGTR: skin paketi ve silah parlamasi (sadece elde tutulan silah)
+	if (m_pCurrentEntity == gEngfuncs.GetViewModel())
+	{
+		m_pRenderModel = AGTR_Skin_Replace(m_pRenderModel);
+		AGTR_Skin_ApplyViewModelFx(m_pCurrentEntity);
+	}
 	m_pStudioHeader = (studiohdr_t *)IEngineStudio.Mod_Extradata(m_pRenderModel);
 	IEngineStudio.StudioSetHeader(m_pStudioHeader);
 	IEngineStudio.SetRenderModel(m_pRenderModel);
@@ -1577,7 +1585,7 @@ int CStudioModelRenderer::StudioDrawPlayer(int flags, entity_state_t *pplayer)
 		{
 			cl_entity_t saveent = *m_pCurrentEntity;
 
-			model_t *pweaponmodel = IEngineStudio.GetModelByIndex(pplayer->weaponmodel);
+			model_t *pweaponmodel = AGTR_Skin_Replace(IEngineStudio.GetModelByIndex(pplayer->weaponmodel));
 
 			m_pStudioHeader = (studiohdr_t *)IEngineStudio.Mod_Extradata(pweaponmodel);
 			IEngineStudio.StudioSetHeader(m_pStudioHeader);
