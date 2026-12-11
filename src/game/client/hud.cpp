@@ -77,6 +77,7 @@
 #include "hud/voice_status_self.h"
 #include "hud/speedometer.h"
 #include "hud/jumpspeed.h"
+#include "hud/agtr_info.h"
 #include "hud/timer.h"
 #include "hud/strafeguide.h"
 
@@ -378,6 +379,7 @@ void CHud::Init(void)
 	RegisterHudElem<CHudVoiceStatusSelf>();
 	RegisterHudElem<CHudSpeedometer>();
 	RegisterHudElem<CHudJumpspeed>();
+	RegisterHudElem<CHudAgtrInfo>();
 	RegisterHudElem<CHudTimer>();
 	RegisterHudElem<CHudStrafeGuide>();
 

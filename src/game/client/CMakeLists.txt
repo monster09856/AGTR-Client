@@ -43,6 +43,10 @@ set( SOURCE_FILES
 	gameui/options/options_hud.h
 	gameui/options/options_agtr_effects.cpp
 	gameui/options/options_agtr_effects.h
+	gameui/options/options_agtr_hud.cpp
+	gameui/options/options_agtr_hud.h
+	gameui/options/options_agtr_page.cpp
+	gameui/options/options_agtr_page.h
 	gameui/options/options_models.cpp
 	gameui/options/options_models.h
 	gameui/options/options_scoreboard.cpp
@@ -106,6 +110,8 @@ set( SOURCE_FILES
 	hud/health.cpp
 	hud/health.h
 	hud/jumpspeed.cpp
+	hud/agtr_info.cpp
+	hud/agtr_info.h
 	hud/jumpspeed.h
 	hud/menu.cpp
 	hud/menu.h

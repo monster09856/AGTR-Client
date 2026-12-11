@@ -1,18 +1,9 @@
-#include <vgui_controls/Label.h>
-#include <vgui_controls/Button.h>
-#include <vgui_controls/Tooltip.h>
-#include <KeyValues.h>
-#include "client_vgui.h"
-#include "cvar_check_button.h"
+#include <tier1/strtools.h>
 #include "options_agtr_effects.h"
-#include "hud.h"
-#include "cl_util.h"
 
 CAgtrEffectsSubOptions::CAgtrEffectsSubOptions(vgui2::Panel *parent)
     : BaseClass(parent, "AgtrEffectsSubOptions")
 {
-	SetSize(100, 100); // Silence "parent not sized yet" warning
-
 	// Sol sutun: kan, cesetler, ekran
 	AddHeader(0, "#AGTR_Fx_HeaderBlood");
 	AddCheck(0, "NoBlood", "#AGTR_Fx_NoBlood", "agtr_noblood", "#AGTR_Fx_NoBlood_Tip");
@@ -36,103 +27,18 @@ CAgtrEffectsSubOptions::CAgtrEffectsSubOptions(vgui2::Panel *parent)
 	AddHeader(1, "#AGTR_Fx_HeaderSound");
 	AddCheck(1, "NoSrvSounds", "#AGTR_Fx_NoSrvSounds", "agtr_noserversounds", "#AGTR_Fx_NoSrvSounds_Tip");
 
-	m_pInfo = new vgui2::Label(this, "Info", "#AGTR_Fx_Info");
-	m_pAllOff = new vgui2::Button(this, "AllOff", "#AGTR_Fx_AllOff", this, "AllOff");
-	m_pAllOn = new vgui2::Button(this, "AllOn", "#AGTR_Fx_AllOn", this, "AllOn");
-}
-
-void CAgtrEffectsSubOptions::AddHeader(int column, const char *text)
-{
-	Row r;
-	r.header = new vgui2::Label(this, "", text);
-	r.column = column;
-	m_Rows.push_back(r);
-}
-
-void CAgtrEffectsSubOptions::AddCheck(int column, const char *name, const char *text, const char *cvar, const char *tooltip, bool inverse)
-{
-	Row r;
-	r.check = new CCvarCheckButton(this, name, text, cvar, inverse);
-	r.check->GetTooltip()->SetText(tooltip);
-	r.column = column;
-	m_Rows.push_back(r);
-}
-
-void CAgtrEffectsSubOptions::PerformLayout()
-{
-	BaseClass::PerformLayout();
-
-	int wide, tall;
-	GetSize(wide, tall);
-
-	const int margin = 14;
-	const int colWide = (wide - margin * 3) / 2;
-	const int rowTall = 20;
-	int y[2] = { 10, 10 };
-
-	for (Row &r : m_Rows)
-	{
-		int x = margin + r.column * (colWide + margin);
-		if (r.header)
-		{
-			if (y[r.column] > 10)
-				y[r.column] += 4;
-			r.header->SetBounds(x, y[r.column], colWide, rowTall);
-			y[r.column] += rowTall;
-		}
-		else
-		{
-			r.check->SetBounds(x + 8, y[r.column], colWide - 8, rowTall);
-			y[r.column] += rowTall;
-		}
-	}
-
-	const int btnTall = 24;
-	const int btnWide = (wide - margin * 3) / 2;
-	int btnY = tall - btnTall - 10;
-	m_pAllOff->SetBounds(margin, btnY, btnWide, btnTall);
-	m_pAllOn->SetBounds(margin * 2 + btnWide, btnY, btnWide, btnTall);
-	m_pInfo->SetBounds(margin, btnY - 26, wide - margin * 2, 22);
+	SetInfo("#AGTR_Fx_Info");
+	AddButton("AllOff", "#AGTR_Fx_AllOff", "AllOff");
+	AddButton("AllOn", "#AGTR_Fx_AllOn", "AllOn");
 }
 
 void CAgtrEffectsSubOptions::OnCommand(const char *cmd)
 {
-	// "AllOff": butun efektleri kapat (dusuk sistem modu)
-	// "AllOn": butun efektleri ac (varsayilan)
-	bool allOff = !Q_stricmp(cmd, "AllOff");
-	bool allOn = !Q_stricmp(cmd, "AllOn");
-
-	if (!allOff && !allOn)
-	{
+	// Bu sekmedeki her kutu "efekti kapat" anlamina geliyor
+	if (!Q_stricmp(cmd, "AllOff"))
+		SetAllChecks(true); // dusuk sistem modu
+	else if (!Q_stricmp(cmd, "AllOn"))
+		SetAllChecks(false); // varsayilan
+	else
 		BaseClass::OnCommand(cmd);
-		return;
-	}
-
-	for (Row &r : m_Rows)
-	{
-		if (!r.check)
-			continue;
-		// Bu sekmedeki her kutu "efekti kapat" anlamina geliyor
-		r.check->SetSelected(allOff);
-	}
-
-	PostActionSignal(new KeyValues("ApplyButtonEnable"));
-}
-
-void CAgtrEffectsSubOptions::OnResetData()
-{
-	for (Row &r : m_Rows)
-	{
-		if (r.check)
-			r.check->ResetData();
-	}
-}
-
-void CAgtrEffectsSubOptions::OnApplyChanges()
-{
-	for (Row &r : m_Rows)
-	{
-		if (r.check)
-			r.check->ApplyChanges();
-	}
 }
