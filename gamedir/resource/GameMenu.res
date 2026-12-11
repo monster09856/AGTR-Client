@@ -64,6 +64,30 @@
 		"command" "OpenServerBrowser"
 		"notsingle" "1"
 	}
+	"20"
+	{
+		"label" "#AGTR_Menu_Fun"
+		"command" "engine connect 185.171.25.137:27015"
+		"notsingle" "1"
+	}
+	"21"
+	{
+		"label" "#AGTR_Menu_Vs1"
+		"command" "engine connect 185.171.25.138:27016"
+		"notsingle" "1"
+	}
+	"22"
+	{
+		"label" "#AGTR_Menu_Vs2"
+		"command" "engine connect 185.171.25.138:27015"
+		"notsingle" "1"
+	}
+	"23"
+	{
+		"label" "#AGTR_Menu_Vs3"
+		"command" "engine connect 185.171.25.140:27014"
+		"notsingle" "1"
+	}
 	"11"
 	{
 		"label" "#GameUI_GameMenu_CreateServer"

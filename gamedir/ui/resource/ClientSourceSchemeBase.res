@@ -23,6 +23,7 @@ Scheme
 	//////////////////////// COLORS ///////////////////////////
 	// color details
 	// this is a list of all the colors used by the scheme
+	// AGTR Client temasi: koyu gri + turuncu vurgu
 	Colors
 	{
 		// base colors
@@ -36,38 +37,38 @@ Scheme
 		"Blank"				"0 0 0 0"
 
 		// base colors
-		"BaseText"			"216 222 211 255"	// used in text windows, lists
+		"BaseText"			"228 228 230 255"	// used in text windows, lists
 		"BrightBaseText"	"255 255 255 255"	// brightest text
 		"SelectedText"		"255 255 255 255"	// selected text
-		"DimBaseText"		"160 170 149 255"	// dim base text
-		"LabelDimText"		"160 170 149 255"	// used for info text
-		"ControlText"		"216 222 211 255"	// used in all text controls
-		"BrightControlText"	"196 181 80 255"	// use for selected controls
-		"DisabledText1"		"117 128 111 255"	// disabled text
-		"DisabledText2"		"40 46 34 255"		// overlay color for disabled text (to give that inset look)
-		"DimListText"		"117 134 102 255"	// offline friends, unsubscribed games, etc.
+		"DimBaseText"		"165 165 172 255"	// dim base text
+		"LabelDimText"		"165 165 172 255"	// used for info text
+		"ControlText"		"228 228 230 255"	// used in all text controls
+		"BrightControlText"	"255 160 50 255"	// use for selected controls
+		"DisabledText1"		"110 110 118 255"	// disabled text
+		"DisabledText2"		"22 22 26 255"		// overlay color for disabled text (to give that inset look)
+		"DimListText"		"135 135 142 255"	// offline friends, unsubscribed games, etc.
 
 		// background colors
-		"ControlBG"			"76 88 68 255"		// background color of controls
-		"ControlDarkBG"		"90 106 80 255"		// darker background color; used for background of scrollbars
-		"WindowBG"			"62 70 55 255"		// background color of text edit panes (chat, text entries, etc.)
-		"SelectionBG"		"149 136 49 255"	// background color of any selected text or menu item
-		"SelectionBG2"		"40 46 34 255"		// selection background in window w/o focus
-		"ListBG"			"62 70 55 255"		// background of server browser, buddy list, etc.
+		"ControlBG"			"48 48 54 255"		// background color of controls
+		"ControlDarkBG"		"64 64 72 255"		// darker background color; used for background of scrollbars
+		"WindowBG"			"32 32 37 255"		// background color of text edit panes (chat, text entries, etc.)
+		"SelectionBG"		"214 116 26 255"	// background color of any selected text or menu item
+		"SelectionBG2"		"64 64 72 255"		// selection background in window w/o focus
+		"ListBG"			"32 32 37 255"		// background of server browser, buddy list, etc.
 
 		// titlebar colors
 		"TitleText"			"255 255 255 255"
-		"TitleDimText"		"136 145 128 255"
-		"TitleBG"			"76 88 68 0"
-		"TitleDimBG"		"76 88 68 0"
+		"TitleDimText"		"150 150 158 255"
+		"TitleBG"			"48 48 54 0"
+		"TitleDimBG"		"48 48 54 0"
 		
 		// slider tick colors
-		"SliderTickColor"	"127 140 127 255"
-		"SliderTrackColor"	"31 31 31 255"
+		"SliderTickColor"	"214 116 26 255"
+		"SliderTrackColor"	"22 22 26 255"
 
 		// border colors
-		"BorderBright"		"136 145 128 255"	// the lit side of a control
-		"BorderDark"		"40 46 34 255"		// the dark/unlit side of a control
+		"BorderBright"		"90 90 100 255"	// the lit side of a control
+		"BorderDark"		"18 18 22 255"		// the dark/unlit side of a control
 		"BorderSelection"	"0 0 0 255"			// the additional border color for displaying the default/selected button
 
 		"TestColor"			"255 0 255 255"
