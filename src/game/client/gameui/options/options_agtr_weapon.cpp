@@ -16,7 +16,7 @@ CAgtrWeaponSubOptions::CAgtrWeaponSubOptions(vgui2::Panel *parent)
 {
 	// Sol sutun: skin paketi
 	AddHeader(0, "#AGTR_Wpn_HeaderSkin");
-	m_pPacks = AddCombo(0, "SkinPack", "#AGTR_Wpn_Pack", "agtr_skinpack", "#AGTR_Wpn_Pack_Tip");
+	m_pPacks = AddCombo(0, "SkinPack", "#AGTR_Wpn_Pack", "agtr_skin", "#AGTR_Wpn_Pack_Tip");
 	FillPacks();
 	AddCheck(0, "PModels", "#AGTR_Wpn_PModels", "agtr_skin_pmodels", "#AGTR_Wpn_PModels_Tip");
 	AddHeader(0, "#AGTR_Wpn_HeaderGlow");
@@ -64,7 +64,7 @@ CAgtrWeaponSubOptions::CAgtrWeaponSubOptions(vgui2::Panel *parent)
 void CAgtrWeaponSubOptions::FillPacks()
 {
 	m_pPacks->RemoveAll();
-	m_pPacks->AddItem("#AGTR_Wpn_Pack_None", "");
+	m_pPacks->AddItem("#AGTR_Wpn_Pack_None", "0");
 	for (const std::string &p : AGTR_Skin_ListPacks())
 		m_pPacks->AddItem(p.c_str(), p.c_str());
 	m_pPacks->ResetData();

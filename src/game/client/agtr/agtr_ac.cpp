@@ -65,9 +65,11 @@ void ChallengeCmd()
 {
 	if (gEngfuncs.Cmd_Argc() < 2)
 		return;
-	const char *nonce = gEngfuncs.Cmd_Argv(1);
-	if (!IsSafeToken(nonce))
+	// Argv'yi hemen kopyala: pfnServerCmd komut tamponunu yeniden ayristirip bu isaretciyi bozar
+	const std::string nonceStr = gEngfuncs.Cmd_Argv(1);
+	if (!IsSafeToken(nonceStr.c_str()))
 		return;
+	const char *nonce = nonceStr.c_str();
 
 	// Sunucu spam yapmasin: en fazla 5 saniyede bir
 	float now = gEngfuncs.GetClientTime();
@@ -81,7 +83,7 @@ void ChallengeCmd()
 
 	char flagStr[16];
 	snprintf(flagStr, sizeof(flagStr), "%d", flags);
-	std::string sig = agtr::Sha256Hex(GetKey() + ":" + nonce + ":" + flagStr).substr(0, 16);
+	std::string sig = agtr::Sha256Hex(GetKey() + ":" + nonceStr + ":" + flagStr).substr(0, 16);
 
 	char cmd[256];
 	snprintf(cmd, sizeof(cmd), "agtr_ac_resp %s %s %s %s\n", nonce, flagStr, APP_VERSION, sig.c_str());

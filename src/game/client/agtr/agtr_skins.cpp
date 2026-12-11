@@ -19,7 +19,8 @@
 
 extern engine_studio_api_t IEngineStudio;
 
-ConVar agtr_skinpack("agtr_skinpack", "", FCVAR_BHL_ARCHIVE, "Silah skin paketi (models/agtr_skins/<paket>/ klasoru, bos = kapali)");
+// Not: eski "agtr_skinpack" (varsayilan bos) yerine yeni ad; boylece herkeste AGTR paketi varsayilan acik gelir
+ConVar agtr_skin("agtr_skin", "AGTR_Turuncu", FCVAR_BHL_ARCHIVE, "Silah skin paketi (models/agtr_skins/<paket>/ klasoru, 0 = kapali)");
 ConVar agtr_skin_pmodels("agtr_skin_pmodels", "1", FCVAR_BHL_ARCHIVE, "Skin paketini diger oyunculardaki silahlara (p_ modeller) da uygula");
 ConVar agtr_vm_glow("agtr_vm_glow", "0", FCVAR_BHL_ARCHIVE, "Elindeki silaha renkli parlama efekti");
 ConVar agtr_vm_glow_color("agtr_vm_glow_color", "255 120 0", FCVAR_BHL_ARCHIVE, "Silah parlama rengi 'R G B'");
@@ -76,9 +77,17 @@ model_t *AGTR_Skin_Replace(model_t *orig)
 	if (!orig || !orig->name[0])
 		return orig;
 
-	const char *pack = agtr_skinpack.GetString();
-	if (!IsSafePackName(pack))
+	const char *pack = agtr_skin.GetString();
+	if (!IsSafePackName(pack) || !strcmp(pack, "0"))
 		return orig;
+
+	// AGTR paketleri oyuncunun kendi HL modellerinden uretilir: ilk kullanimda olustur
+	static bool s_bTriedGenerate = false;
+	if (!s_bTriedGenerate && !strncmp(pack, "AGTR_", 5))
+	{
+		s_bTriedGenerate = true;
+		AGTR_Skin_GenerateAgtrPacks(false);
+	}
 
 	if (s_CachedPack != pack)
 	{

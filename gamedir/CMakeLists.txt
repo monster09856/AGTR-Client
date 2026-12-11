@@ -3,6 +3,18 @@ set( TXT_UNICODE_CONVERT_REPLACE ".txt" )
 
 set( CLIENT_FILES
 	resource/GameMenu.res
+	resource/background/800_1_a_loading.tga
+	resource/background/800_1_b_loading.tga
+	resource/background/800_1_c_loading.tga
+	resource/background/800_1_d_loading.tga
+	resource/background/800_2_a_loading.tga
+	resource/background/800_2_b_loading.tga
+	resource/background/800_2_c_loading.tga
+	resource/background/800_2_d_loading.tga
+	resource/background/800_3_a_loading.tga
+	resource/background/800_3_b_loading.tga
+	resource/background/800_3_c_loading.tga
+	resource/background/800_3_d_loading.tga
 
 	sound/misc/talk_bhl_fallback.wav
 
