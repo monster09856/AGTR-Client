@@ -56,6 +56,7 @@ CAgtrWeaponSubOptions::CAgtrWeaponSubOptions(vgui2::Panel *parent)
 	SetInfo("#AGTR_Wpn_Info");
 	AddButton("Refresh", "#AGTR_Wpn_Refresh", "refreshpacks");
 	AddButton("OpenDir", "#AGTR_Wpn_OpenDir", "opendir");
+	AddButton("Regen", "#AGTR_Wpn_Regen", "regenpacks", "#AGTR_Wpn_Regen_Tip");
 }
 
 void CAgtrWeaponSubOptions::FillPacks()
@@ -75,6 +76,13 @@ void CAgtrWeaponSubOptions::OnResetData()
 
 void CAgtrWeaponSubOptions::OnCommand(const char *cmd)
 {
+	if (!Q_stricmp(cmd, "regenpacks"))
+	{
+		AGTR_Skin_GenerateAgtrPacks(true);
+		FillPacks();
+		return;
+	}
+
 	if (!Q_stricmp(cmd, "refreshpacks"))
 	{
 		FillPacks();
