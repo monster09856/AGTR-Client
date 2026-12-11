@@ -1,8 +1,8 @@
 #include <string>
+#include <filesystem>
 #ifdef _WIN32
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#include <shellapi.h>
+// windows.h HSPRITE ile cakistigi icin sadece gereken fonksiyonu bildiriyoruz (shell32)
+extern "C" __declspec(dllimport) void *__stdcall ShellExecuteA(void *hwnd, const char *op, const char *file, const char *params, const char *dir, int show);
 #endif
 #include <tier1/strtools.h>
 #include "hud.h"
@@ -48,7 +48,7 @@ CAgtrWeaponSubOptions::CAgtrWeaponSubOptions(vgui2::Panel *parent)
 	pos->AddItem("#AGTR_Wpn_Pos_Back", "-3");
 	pos->AddItem("#AGTR_Wpn_Pos_Back2", "-6");
 	pos->AddItem("#AGTR_Wpn_Pos_Front", "3");
-	AddCheck(1, "AngledBob", "#BHL_AdvOptions_Models_AngledBob", "cl_bob_angled");
+	AddCheck(1, "AngledBob", "#BHL_AdvOptions_Models_AngledBob", "cl_bob_angled", nullptr);
 	AddCheck(1, "NoViewModel", "#BHL_AdvOptions_Models_NoViewmodel", "r_drawviewmodel", nullptr, true);
 	AddCheck(1, "NoShells", "#AGTR_Fx_NoShells", "cl_noshells", "#AGTR_Fx_NoShells_Tip");
 	AddCheck(1, "NoMuzzle", "#AGTR_Fx_NoMuzzle", "agtr_nomuzzleflash", "#AGTR_Fx_NoMuzzle_Tip");
@@ -87,9 +87,9 @@ void CAgtrWeaponSubOptions::OnCommand(const char *cmd)
 		const char *gd = gEngfuncs.pfnGetGameDirectory();
 		char path[512];
 		Q_snprintf(path, sizeof(path), "%s\\models\\agtr_skins", gd ? gd : "valve");
-		CreateDirectoryA((std::string(gd ? gd : "valve") + "\\models").c_str(), nullptr);
-		CreateDirectoryA(path, nullptr);
-		ShellExecuteA(nullptr, "open", path, nullptr, nullptr, SW_SHOWNORMAL);
+		std::error_code ec;
+		std::filesystem::create_directories(std::filesystem::u8path(path), ec);
+		ShellExecuteA(nullptr, "open", path, nullptr, nullptr, 1 /* SW_SHOWNORMAL */);
 #else
 		ConPrintf("[AGTR] Skin klasoru: valve/models/agtr_skins/\n");
 #endif
