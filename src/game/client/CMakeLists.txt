@@ -41,6 +41,8 @@ set( SOURCE_FILES
 	gameui/options/options_hud_root.h
 	gameui/options/options_hud.cpp
 	gameui/options/options_hud.h
+	gameui/options/options_agtr_chat.cpp
+	gameui/options/options_agtr_chat.h
 	gameui/options/options_agtr_effects.cpp
 	gameui/options/options_agtr_effects.h
 	gameui/options/options_agtr_hud.cpp
@@ -195,6 +197,8 @@ set( SOURCE_FILES
 	engine_patches.h
 	entity.cpp
 	ev_common.cpp
+	agtr/agtr_chat.cpp
+	agtr/agtr_chat.h
 	agtr/agtr_fx.cpp
 	agtr/agtr_fx.h
 	ev_hldm.cpp

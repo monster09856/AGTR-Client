@@ -12,6 +12,7 @@
 *   without written permission from Valve LLC.
 *
 ****/
+#include "agtr/agtr_chat.h"
 #include <pm_shared.h>
 #include <tier1/strtools.h>
 #include "hud.h"
@@ -449,6 +450,14 @@ void EV_HLDM_FireBullets(int idx, float *forward, float *right, float *up, int c
 		gEngfuncs.pEventAPI->EV_PlayerTrace(vecSrc, vecEnd, PM_NORMAL, -1, &tr);
 
 		tracer = EV_HLDM_CheckTracer(idx, vecSrc, tr.endpos, forward, right, iBulletType, iTracerFreq, tracerCount);
+
+		// AGTR: yerel oyuncunun mermisi bir oyuncuya isabet ettiyse vurus sesi
+		if (tr.fraction != 1.0 && EV_IsLocal(idx))
+		{
+			physent_t *pe = gEngfuncs.pEventAPI->EV_GetPhysent(tr.ent);
+			if (pe && pe->player)
+				AGTR_Snd_OnLocalHit();
+		}
 
 		// do damage, paint decals
 		if (tr.fraction != 1.0)

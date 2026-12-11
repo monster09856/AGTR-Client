@@ -16,6 +16,7 @@
 #include "options_about.h"
 #include "options_agtr_effects.h"
 #include "options_agtr_hud.h"
+#include "options_agtr_chat.h"
 
 CON_COMMAND(gameui_cl_open_adv_options, "Opens Advanced Options dialog")
 {
@@ -46,6 +47,7 @@ CAdvOptionsDialog::CAdvOptionsDialog(vgui2::Panel *pParent)
 	AddPage(new CModelSubOptions(this), "#BHL_AdvOptions_Models");
 	AddPage(new CAgtrEffectsSubOptions(this), "#AGTR_AdvOptions_Effects");
 	AddPage(new CAgtrHudSubOptions(this), "#AGTR_AdvOptions_Hud");
+	AddPage(new CAgtrChatSubOptions(this), "#AGTR_AdvOptions_Chat");
 	AddPage(new CAboutSubOptions(this), "#BHL_AdvOptions_About");
 
 	SetApplyButtonVisible(true);

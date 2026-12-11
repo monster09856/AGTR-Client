@@ -5,6 +5,7 @@
 // $NoKeywords: $
 //=============================================================================//
 
+#include "agtr/agtr_chat.h"
 #include <ctime>
 #include <FileSystem.h>
 #include <vgui/IScheme.h>
@@ -1266,6 +1267,13 @@ void CHudChat::ChatPrintf(int iPlayerIndex, const char *fmt, ...)
 
 	if (!*pmsg)
 		return;
+
+	// AGTR: sohbet filtreleri (kufur, sunucu mesaji, sadece takim)
+	if (!AGTR_Chat_Filter(iPlayerIndex, msg, sizeof(msg)))
+	{
+		ConPrintf(m_ConsoleMsgColor, "%s\n", RemoveColorCodes(pmsg));
+		return;
+	}
 
 	CHudChatLine *line = FindUnusedChatLine();
 	if (!line)

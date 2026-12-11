@@ -15,6 +15,7 @@
 //
 // death notice
 //
+#include "agtr/agtr_chat.h"
 #include <string.h>
 #include <stdio.h>
 
@@ -170,6 +171,8 @@ int CHudDeathNotice::MsgFunc_DeathMsg(const char *pszName, int iSize, void *pbuf
 	V_strcpy_safe(killedwith, "d_");
 	strncat(killedwith, READ_STRING(), sizeof(killedwith) - 3);
 	killedwith[sizeof(killedwith) - 1] = 0;
+
+	AGTR_Snd_OnDeath(killer, victim);
 
 	if (g_pViewport)
 		g_pViewport->DeathMsg(killer, victim);
