@@ -18,6 +18,7 @@
 // this implementation handles the linking of the engine to the DLL
 //
 
+#include "agtr/agtr_fx.h"
 #include <cstring>
 
 #if HAS_STD_FILESYSTEM
@@ -382,6 +383,7 @@ void CL_DLLEXPORT HUD_Frame(double time)
 	CEnginePatches::Get().RunFrame();
 	EngFuncs_UpdateHooks();
 	gHUD.Frame(time);
+	AGTR_FX_Frame();
 	GetClientVoiceMgr()->Frame(time);
 }
 

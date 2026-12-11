@@ -27,6 +27,7 @@
 #include "hud/spectator.h"
 
 #include "StudioModelRenderer.h"
+#include "agtr/agtr_fx.h"
 
 #define IS_FIRSTPERSON_SPEC (g_iUser1 == OBS_IN_EYE || (g_iUser1 && (CHudSpectator::Get()->m_pip->value == INSET_IN_EYE)))
 
@@ -225,6 +226,9 @@ Flag weapon/view model for muzzle flash
 */
 void EV_MuzzleFlash(void)
 {
+	if (AGTR_FX_NoMuzzleFlash())
+		return;
+
 	// Add muzzle flash to current weapon model
 	cl_entity_t *ent = GetViewEntity();
 	if (!ent)

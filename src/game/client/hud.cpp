@@ -18,6 +18,7 @@
 // implementation of CHud class
 //
 
+#include "agtr/agtr_fx.h"
 #include <cstring>
 #include <cstdio>
 #include <FileSystem.h>
@@ -279,6 +280,9 @@ void CHud::Init(void)
 	for (int i = 1; i < MAX_PLAYERS; i++)
 		CPlayerInfo::m_sPlayerInfo[i].m_iIndex = i;
 
+	// AGTR efekt filtreleri + sunucu kontrol mesaji
+	AGTR_FX_Init();
+
 	// Check for AG
 	m_bIsAg = !strcmp(gEngfuncs.pfnGetGameDirectory(), "ag");
 	PM_SetIsAG(m_bIsAg);
@@ -428,6 +432,8 @@ void CHud::VidInit(void)
 {
 	m_scrinfo.iSize = sizeof(m_scrinfo);
 	GetScreenInfo(&m_scrinfo);
+
+	AGTR_FX_VidInit();
 
 	// Reset all player info
 	for (int i = 1; i <= MAX_PLAYERS; i++)

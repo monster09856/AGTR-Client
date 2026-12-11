@@ -16,6 +16,7 @@
 #include "hud/spectator.h"
 #include "cl_voice_status.h"
 #include "engine_builds.h"
+#include "agtr/agtr_fx.h"
 
 #include "particleman.h"
 extern IParticleMan *g_pParticleMan;
@@ -56,6 +57,10 @@ int CL_DLLEXPORT HUD_AddEntity(int type, struct cl_entity_s *ent, const char *mo
 
 	// hide corpses option
 	if (cl_hidecorpses.GetBool() && ent->curstate.renderfx == kRenderFxDeadPlayer)
+		return 0;
+
+	// AGTR: parcalanma vb. gizleme
+	if (AGTR_FX_ShouldHideEntity(ent, modelname))
 		return 0;
 
 	// fix standing corpses from players with high fps by setting animation to his last frame
@@ -370,7 +375,7 @@ void CL_DLLEXPORT HUD_StudioEvent(const struct mstudioevent_s *event, const stru
 {
 	//	RecClStudioEvent(event, entity);
 
-	int iMuzzleFlash = 1;
+	int iMuzzleFlash = AGTR_FX_NoMuzzleFlash() ? 0 : 1;
 
 #if defined(_TFC)
 
@@ -440,6 +445,9 @@ void CL_DLLEXPORT HUD_TempEntUpdate(
 	// Nothing to simulate
 	if (!*ppTempEntActive)
 		return;
+
+	// AGTR: kapatilan efektleri (kan, duman, patlama...) oldur
+	AGTR_FX_FilterTempEnts(*ppTempEntActive, client_time);
 
 	// in order to have tents collide with players, we have to run the player prediction code so
 	// that the client has the player list. We run this code once when we detect any COLLIDEALL

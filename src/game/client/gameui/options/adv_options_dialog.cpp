@@ -14,6 +14,7 @@
 #include "options_scoreboard.h"
 #include "options_general.h"
 #include "options_about.h"
+#include "options_agtr_effects.h"
 
 CON_COMMAND(gameui_cl_open_adv_options, "Opens Advanced Options dialog")
 {
@@ -42,6 +43,7 @@ CAdvOptionsDialog::CAdvOptionsDialog(vgui2::Panel *pParent)
 	AddPage(new CScoreboardSubOptions(this), "#BHL_AdvOptions_Scores");
 	AddPage(new CCrosshairSubOptions(this), "#BHL_AdvOptions_Cross");
 	AddPage(new CModelSubOptions(this), "#BHL_AdvOptions_Models");
+	AddPage(new CAgtrEffectsSubOptions(this), "#AGTR_AdvOptions_Effects");
 	AddPage(new CAboutSubOptions(this), "#BHL_AdvOptions_About");
 
 	SetApplyButtonVisible(true);

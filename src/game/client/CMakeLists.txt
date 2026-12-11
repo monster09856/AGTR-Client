@@ -41,6 +41,8 @@ set( SOURCE_FILES
 	gameui/options/options_hud_root.h
 	gameui/options/options_hud.cpp
 	gameui/options/options_hud.h
+	gameui/options/options_agtr_effects.cpp
+	gameui/options/options_agtr_effects.h
 	gameui/options/options_models.cpp
 	gameui/options/options_models.h
 	gameui/options/options_scoreboard.cpp
@@ -187,6 +189,8 @@ set( SOURCE_FILES
 	engine_patches.h
 	entity.cpp
 	ev_common.cpp
+	agtr/agtr_fx.cpp
+	agtr/agtr_fx.h
 	ev_hldm.cpp
 	ev_hldm.h
 	events.cpp
