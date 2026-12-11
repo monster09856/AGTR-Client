@@ -40,6 +40,7 @@ set( CLIENT_FILES
 
 	ui/resource/language/bugfixedhl_english.utf8.txt
 	ui/resource/language/bugfixedhl_russian.utf8.txt
+	ui/resource/language/bugfixedhl_turkish.utf8.txt
 	ui/resource/language/chat_english.utf8.txt
 	ui/resource/language/chat_french.utf8.txt
 	ui/resource/language/chat_german.utf8.txt
@@ -49,6 +50,7 @@ set( CLIENT_FILES
 	ui/resource/language/chat_schinese.utf8.txt
 	ui/resource/language/chat_spanish.utf8.txt
 	ui/resource/language/chat_tchinese.utf8.txt
+	ui/resource/language/chat_turkish.utf8.txt
 
 	ui/resource/options/AboutSubOptions.res
 	ui/resource/options/ChatSubOptions.res
