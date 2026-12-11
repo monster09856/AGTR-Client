@@ -156,7 +156,7 @@ void CUpdateChecker::FetchReleaseList()
 
 	CHttpClient::Request req(url);
 	req.AddHeader("Accept: application/vnd.github.v3+json");
-	req.AddHeader("User-Agent: tmp64-BugfixedHL-Rebased");
+	req.AddHeader("User-Agent: AGTR-Client");
 	req.SetCallback([this](CHttpClient::Response &response) {
 		OnDataLoaded(response);
 	});
