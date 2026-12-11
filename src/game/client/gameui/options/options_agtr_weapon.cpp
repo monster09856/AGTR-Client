@@ -52,6 +52,8 @@ CAgtrWeaponSubOptions::CAgtrWeaponSubOptions(vgui2::Panel *parent)
 	AddCheck(1, "NoViewModel", "#BHL_AdvOptions_Models_NoViewmodel", "r_drawviewmodel", nullptr, true);
 	AddCheck(1, "NoShells", "#AGTR_Fx_NoShells", "cl_noshells", "#AGTR_Fx_NoShells_Tip");
 	AddCheck(1, "NoMuzzle", "#AGTR_Fx_NoMuzzle", "agtr_nomuzzleflash", "#AGTR_Fx_NoMuzzle_Tip");
+	AddHeader(1, "#AGTR_Wpn_HeaderStyle");
+	AddCheck(1, "FxStyle", "#AGTR_Wpn_FxStyle", "agtr_fx_style", "#AGTR_Wpn_FxStyle_Tip");
 
 	SetInfo("#AGTR_Wpn_Info");
 	AddButton("Refresh", "#AGTR_Wpn_Refresh", "refreshpacks");

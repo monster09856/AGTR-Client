@@ -8,6 +8,10 @@ set( CLIENT_FILES
 
 	sprites/ag_ctf.spr
 	sprites/ag_ctf_score.spr
+	sprites/agtr/muzzleflash1.spr
+	sprites/agtr/muzzleflash2.spr
+	sprites/agtr/muzzleflash3.spr
+	sprites/agtr/zerogxplode.spr
 
 	ui/gfx/circle_bg.tga
 	ui/gfx/circle_fg.tga

@@ -23,6 +23,7 @@ ConVar agtr_noshake("agtr_noshake", "0", FCVAR_BHL_ARCHIVE, "Ekran sarsintisini 
 ConVar agtr_noscreenfade("agtr_noscreenfade", "0", FCVAR_BHL_ARCHIVE, "Sunucunun ekrani renklendirme/karartma efektlerini kapatir");
 ConVar agtr_nopain("agtr_nopain", "0", FCVAR_BHL_ARCHIVE, "Hasar yonu gostergelerini (kirmizi oklar) kapatir");
 ConVar agtr_noserversounds("agtr_noserversounds", "0", FCVAR_BHL_ARCHIVE, "Sunucunun calidigi duyuru/muzik seslerini (spk, play, mp3) engeller");
+ConVar agtr_fx_style("agtr_fx_style", "1", FCVAR_BHL_ARCHIVE, "1 = AGTR namlu atesi ve patlama gorunumu, 0 = orijinal");
 ConVar agtr_nosparks("agtr_nosparks", "0", FCVAR_BHL_ARCHIVE, "Kivilcim ve sekme efektlerini kapatir");
 
 static int s_iServerDeny = 0; // sunucunun yasakladigi bitler
@@ -53,13 +54,37 @@ static const char *s_ExplosionModels[] = {
 	"sprites/fexplo1.spr",
 	"sprites/wxplo1.spr",
 	"sprites/xflare1.spr",
+	"sprites/agtr/zerogxplode.spr",
 };
 
 static const char *s_SparkModels[] = {
 	"sprites/richo1.spr",
 	"sprites/richo2.spr",
 	"sprites/muzzleflash1.spr",
+	"sprites/agtr/muzzleflash1.spr",
 };
+
+// AGTR efekt sprite'lari: orijinal ad -> sprites/agtr/ karsiligi
+static const char *s_StyleSprites[][2] = {
+	{ "sprites/muzzleflash1.spr", "sprites/agtr/muzzleflash1.spr" },
+	{ "sprites/muzzleflash2.spr", "sprites/agtr/muzzleflash2.spr" },
+	{ "sprites/muzzleflash3.spr", "sprites/agtr/muzzleflash3.spr" },
+	{ "sprites/zerogxplode.spr", "sprites/agtr/zerogxplode.spr" },
+};
+static constexpr int STYLE_COUNT = sizeof(s_StyleSprites) / sizeof(s_StyleSprites[0]);
+static model_t *s_pStyleModels[STYLE_COUNT] = {};
+static bool s_bStyleLoaded = false;
+
+static void LoadStyleSprites()
+{
+	s_bStyleLoaded = true;
+	for (int i = 0; i < STYLE_COUNT; i++)
+	{
+		int idx = 0;
+		model_t *m = gEngfuncs.CL_LoadModel(s_StyleSprites[i][1], &idx);
+		s_pStyleModels[i] = (m && m->type == mod_sprite) ? m : nullptr;
+	}
+}
 
 template <size_t N>
 static bool NameInList(const char *name, const char *(&list)[N])
@@ -100,6 +125,11 @@ void AGTR_FX_VidInit()
 {
 	// Her harita/sunucu degisiminde serbest moda don; sunucu isterse tekrar gonderir
 	s_iServerDeny = 0;
+
+	// Harita degisince model listesi yenilenir, sprite'lari tekrar yukle
+	s_bStyleLoaded = false;
+	for (model_t *&m : s_pStyleModels)
+		m = nullptr;
 }
 
 // r_decals motor ayarini oyuncunun secimine gore yonet
@@ -138,8 +168,13 @@ void AGTR_FX_FilterTempEnts(TEMPENTITY *pActive, double clientTime)
 	bool sparks = Enabled(agtr_nosparks, AGTR_FX_SPARKS);
 	bool gibs = Enabled(agtr_nogibs, AGTR_FX_GIBS);
 
-	if (!blood && !smoke && !expl && !sparks && !gibs)
+	bool style = agtr_fx_style.GetBool();
+
+	if (!blood && !smoke && !expl && !sparks && !gibs && !style)
 		return;
+
+	if (style && !s_bStyleLoaded)
+		LoadStyleSprites();
 
 	for (TEMPENTITY *p = pActive; p; p = p->next)
 	{
@@ -160,6 +195,17 @@ void AGTR_FX_FilterTempEnts(TEMPENTITY *pActive, double clientTime)
 			p->die = (float)clientTime - 1.0f;
 			p->flags &= ~FTENT_FADEOUT;
 			p->entity.curstate.renderamt = 0;
+		}
+		else if (style)
+		{
+			for (int i = 0; i < STYLE_COUNT; i++)
+			{
+				if (s_pStyleModels[i] && !Q_stricmp(name, s_StyleSprites[i][0]))
+				{
+					p->entity.model = s_pStyleModels[i];
+					break;
+				}
+			}
 		}
 	}
 }
